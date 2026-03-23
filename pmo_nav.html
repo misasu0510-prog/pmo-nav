@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMO 面接ナビ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #17171a;
+  --surface2: #1f1f24;
+  --surface3: #27272e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0eff4;
+  --text2: #8b8b99;
+  --text3: #55555f;
+  --accent: #7c6cfc;
+  --accent2: #a599fd;
+  --accent-bg: rgba(124,108,252,0.12);
+  --accent-border: rgba(124,108,252,0.3);
+  --green: #34d399;
+  --green-bg: rgba(52,211,153,0.1);
+  --amber: #fbbf24;
+  --amber-bg: rgba(251,191,36,0.1);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --blue: #60a5fa;
+  --blue-bg: rgba(96,165,250,0.1);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── TOP BAR ─── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(15,15,17,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  height: 52px;
+  display: flex; align-items: center; padding: 0 20px; gap: 12px;
+}
+.topbar-logo {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px; color: var(--accent2); letter-spacing: 0.05em;
+}
+.topbar-sep { flex: 1; }
+.topbar-phase {
+  font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace;
+  padding: 4px 10px; border: 1px solid var(--border); border-radius: 20px;
+}
+.topbar-phase.active { color: var(--accent2); border-color: var(--accent-border); background: var(--accent-bg); }
+
+/* ─── RANK SELECTOR ─── */
+.rank-bar {
+  position: fixed; top: 52px; left: 0; right: 0; z-index: 190;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px; padding: 8px 20px;
+  overflow-x: auto;
+}
+.rank-bar label { font-size: 11px; color: var(--text3); margin-right: 4px; white-space: nowrap; }
+.rank-btn {
+  font-size: 12px; padding: 5px 14px; border-radius: 20px;
+  border: 1px solid var(--border2); background: transparent; color: var(--text2);
+  cursor: pointer; white-space: nowrap; transition: all 0.15s;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.rank-btn:hover { border-color: var(--accent-border); color: var(--accent2); }
+.rank-btn.active { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent2); }
+
+/* ─── LAYOUT ─── */
+.container {
+  max-width: 960px; margin: 0 auto;
+  padding: 120px 20px 80px;
+}
+
+/* ─── PHASE TABS ─── */
+.phase-tabs {
+  display: flex; gap: 2px; margin-bottom: 24px;
+  background: var(--surface2); border-radius: 10px; padding: 4px;
+}
+.phase-tab {
+  flex: 1; padding: 10px; text-align: center; border-radius: 8px;
+  font-size: 13px; cursor: pointer; transition: all 0.2s; color: var(--text3);
+  font-family: 'Noto Sans JP', sans-serif;
+  border: none; background: transparent;
+}
+.phase-tab.active { background: var(--surface3); color: var(--text); }
+
+/* ─── QUESTION CARD ─── */
+.q-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.q-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--accent2); background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  padding: 3px 10px; border-radius: 20px;
+}
+.q-axis {
+  font-size: 11px; color: var(--text3);
+  padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px;
+}
+.q-progress {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+}
+.q-progress-dots { display: flex; gap: 4px; }
+.q-progress-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2);
+  transition: background 0.3s;
+}
+.q-progress-dot.done { background: var(--accent); }
+.q-progress-dot.active { background: var(--accent2); }
+
+.main-question {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+}
+.main-question .q-label { font-size: 11px; color: var(--text3); margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+.main-question .q-text { font-size: 16px; line-height: 1.75; color: var(--text); }
+
+.observe-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 20px;
+}
+.observe-card .oc-label { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 8px; letter-spacing: 0.05em; }
+.observe-points { display: flex; flex-wrap: wrap; gap: 6px; }
+.observe-point {
+  font-size: 12px; padding: 4px 10px; border-radius: 6px;
+  background: var(--surface3); color: var(--text2);
+  border: 1px solid var(--border);
+}
+
+/* ─── RESPONSE BUTTONS ─── */
+.resp-section-label {
+  font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace;
+  margin-bottom: 10px; letter-spacing: 0.05em;
+}
+.resp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+@media(max-width:540px) { .resp-grid { grid-template-columns: 1fr; } }
+
+.resp-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px;
+  text-align: left; cursor: pointer; transition: all 0.15s;
+  font-family: 'Noto Sans JP', sans-serif;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.resp-btn:hover { border-color: var(--border2); background: var(--surface3); transform: translateY(-1px); }
+.resp-btn .rb-tag {
+  font-size: 10px; font-family: 'DM Mono', monospace;
+  padding: 2px 7px; border-radius: 4px; display: inline-block; width: fit-content;
+}
+.resp-btn .rb-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+.weak .rb-tag { background: var(--red-bg); color: var(--red); }
+.weak:hover { border-color: rgba(248,113,113,0.3); }
+.strong .rb-tag { background: var(--green-bg); color: var(--green); }
+.strong:hover { border-color: rgba(52,211,153,0.3); }
+.partial .rb-tag { background: var(--amber-bg); color: var(--amber); }
+.partial:hover { border-color: rgba(251,191,36,0.3); }
+.neutral .rb-tag { background: var(--blue-bg); color: var(--blue); }
+.neutral:hover { border-color: rgba(96,165,250,0.3); }
+
+/* ─── FOLLOWUP PANEL ─── */
+.followup-panel {
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg); padding: 18px 20px; margin-bottom: 20px;
+  animation: slideIn 0.25s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fp-label { font-size: 10px; color: var(--accent2); font-family: 'DM Mono', monospace; margin-bottom: 10px; letter-spacing: 0.05em; }
+.fp-question { font-size: 15px; color: var(--text); line-height: 1.7; margin-bottom: 14px; }
+.fp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.fp-btn {
+  font-size: 12px; padding: 7px 16px; border-radius: 8px;
+  border: 1px solid var(--border2); background: transparent; color: var(--text2);
+  cursor: pointer; transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif;
+}
+.fp-btn:hover { background: var(--surface2); color: var(--text); }
+.fp-btn.primary { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent2); }
+.fp-btn.primary:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ─── MEMO ─── */
+.memo-row {
+  display: flex; gap: 8px; align-items: center; margin-bottom: 20px;
+}
+.memo-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 14px; font-size: 13px; color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif; outline: none;
+  transition: border-color 0.15s;
+  placeholder-color: var(--text3);
+}
+.memo-input:focus { border-color: var(--accent-border); }
+.memo-input::placeholder { color: var(--text3); }
+.memo-add-btn {
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text2); border-radius: 8px; padding: 9px 14px; cursor: pointer;
+  font-size: 12px; white-space: nowrap; font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s;
+}
+.memo-add-btn:hover { border-color: var(--border2); color: var(--text); }
+.memo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; min-height: 0; }
+.memo-chip {
+  font-size: 12px; padding: 4px 10px; border-radius: 6px;
+  background: var(--surface3); color: var(--text2); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 6px;
+}
+.memo-chip-del { cursor: pointer; color: var(--text3); font-size: 14px; line-height: 1; }
+.memo-chip-del:hover { color: var(--red); }
+
+/* ─── NAV FOOTER ─── */
+.nav-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 16px; border-top: 1px solid var(--border);
+}
+.nav-info { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.nav-back-btn {
+  background: transparent; color: var(--text3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 18px; font-size: 13px; cursor: pointer;
+  transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif;
+}
+.nav-back-btn:hover:not(:disabled) { border-color: var(--border2); color: var(--text2); }
+.nav-back-btn:disabled { opacity: 0.3; cursor: default; }
+.nav-next-btn {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 8px; padding: 10px 24px; font-size: 13px; cursor: pointer;
+  transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 500;
+}
+.nav-next-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+.nav-next-btn:disabled { background: var(--surface3); color: var(--text3); cursor: default; transform: none; }
+
+/* ─── DONE CARD ─── */
+.done-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 32px; text-align: center;
+}
+.done-card h2 { font-size: 20px; margin-bottom: 8px; }
+.done-card p { font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 24px; }
+.done-btn {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 8px; padding: 12px 32px; font-size: 14px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 500; transition: background 0.15s;
+}
+.done-btn:hover { background: var(--accent2); }
+
+/* ─── EVAL PHASE ─── */
+.eval-section { display: flex; flex-direction: column; gap: 16px; }
+.section-card {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 20px 22px;
+}
+.section-card h3 { font-size: 14px; color: var(--text2); margin-bottom: 12px; font-weight: 500; }
+.transcript-area {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; font-size: 13px; color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif; outline: none; resize: vertical;
+  min-height: 160px; transition: border-color 0.15s; line-height: 1.7;
+}
+.transcript-area:focus { border-color: var(--accent-border); }
+.transcript-area::placeholder { color: var(--text3); }
+.memo-summary {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 14px; font-size: 13px;
+  color: var(--text2); line-height: 1.7;
+}
+.eval-btn {
+  background: var(--accent); color: #fff; border: none;
+  border-radius: 10px; padding: 14px 32px; font-size: 14px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
+  width: 100%; transition: background 0.2s;
+}
+.eval-btn:hover { background: var(--accent2); }
+.eval-btn:disabled { background: var(--surface3); color: var(--text3); cursor: default; }
+
+/* ─── REPORT ─── */
+.report-section { display: flex; flex-direction: column; gap: 16px; }
+.verdict-banner {
+  border-radius: var(--radius-lg); padding: 24px; text-align: center;
+}
+.verdict-banner.pass { background: var(--green-bg); border: 1px solid rgba(52,211,153,0.25); }
+.verdict-banner.hold { background: var(--amber-bg); border: 1px solid rgba(251,191,36,0.25); }
+.verdict-banner.fail { background: var(--red-bg); border: 1px solid rgba(248,113,113,0.25); }
+.verdict-label { font-size: 11px; font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+.verdict-banner.pass .verdict-label { color: var(--green); }
+.verdict-banner.hold .verdict-label { color: var(--amber); }
+.verdict-banner.fail .verdict-label { color: var(--red); }
+.verdict-text { font-size: 22px; font-weight: 700; }
+.verdict-banner.pass .verdict-text { color: var(--green); }
+.verdict-banner.hold .verdict-text { color: var(--amber); }
+.verdict-banner.fail .verdict-text { color: var(--red); }
+.verdict-score { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+.scores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media(max-width:480px) { .scores-grid { grid-template-columns: 1fr; } }
+.score-item {
+  background: var(--surface2); border-radius: var(--radius); padding: 14px;
+  border: 1px solid var(--border);
+}
+.score-item .si-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.score-item .si-val { font-size: 20px; font-weight: 700; color: var(--text); }
+.score-item .si-max { font-size: 12px; color: var(--text3); }
+.score-bar { height: 4px; background: var(--border2); border-radius: 2px; margin-top: 8px; }
+.score-bar-fill { height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.8s ease; }
+
+.report-block { display: flex; flex-direction: column; gap: 12px; }
+.rb-item { background: var(--surface2); border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.rb-item .rbi-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text3); margin-bottom: 6px; letter-spacing: 0.05em; }
+.rb-item .rbi-text { font-size: 13px; color: var(--text2); line-height: 1.75; }
+.highlight-box {
+  background: var(--accent-bg); border: 1px solid var(--accent-border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.highlight-box .rbi-label { color: var(--accent2); }
+.highlight-box .rbi-text { color: var(--text); }
+
+.print-btn {
+  background: var(--surface2); color: var(--text2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 20px; font-size: 13px; cursor: pointer;
+  font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s;
+}
+.print-btn:hover { border-color: var(--border2); color: var(--text); }
+
+/* ─── SPINNER ─── */
+.spinner-wrap { text-align: center; padding: 40px; }
+.spinner-wrap .sp { display: inline-block; width: 32px; height: 32px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner-wrap p { font-size: 13px; color: var(--text3); margin-top: 14px; }
+
+/* ─── LOADING SCREEN ─── */
+#splash { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; z-index: 9999; transition: opacity 0.4s; }
+#splash .sp { width: 36px; height: 36px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+#splash p { font-size: 13px; color: var(--text3); font-family: 'DM Mono', monospace; }
+</style>
+</head>
+<body>
+<div id="splash"><div class="sp"></div><p>loading...</p></div>
+
+<div class="topbar">
+  <span class="topbar-logo">PMO // INTERVIEW NAV</span>
+  <div class="topbar-sep"></div>
+  <span class="topbar-phase" id="tpPhase1">① 面接中ナビ</span>
+  <span style="color:var(--text3);font-size:11px">→</span>
+  <span class="topbar-phase" id="tpPhase2">② 事後評価</span>
+</div>
+
+<div class="rank-bar">
+  <label>ランク</label>
+  <button class="rank-btn" data-rank="junior" onclick="setRank('junior',this)">中堅 3〜5年</button>
+  <button class="rank-btn active" data-rank="mid" onclick="setRank('mid',this)">シニア 5〜10年</button>
+  <button class="rank-btn" data-rank="senior" onclick="setRank('senior',this)">エキスパート 10年+</button>
+</div>
+
+<div class="container">
+  <div class="phase-tabs">
+    <button class="phase-tab active" id="tab1" onclick="switchPhase(1)">面接中ナビ</button>
+    <button class="phase-tab" id="tab2" onclick="switchPhase(2)">事後評価</button>
+  </div>
+
+  <!-- ═══ PHASE 1: INTERVIEW NAV ═══ -->
+  <div id="phase1">
+    <div id="navContent"></div>
+  </div>
+
+  <!-- ═══ PHASE 2: EVAL ═══ -->
+  <div id="phase2" style="display:none">
+    <div id="evalContent"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const QUESTIONS = {
+  junior: [
+    {
+      axis: "PMO実務スキル",
+      question: "直近で担当されたプロジェクトについて、WBSの作成から進捗管理の運用まで、どのように進めたか具体的に教えてください。",
+      observe: ["WBS粒度の適切さ","進捗報告の頻度・手法","課題管理との連動"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "概念的・ツール名だけで実務プロセスが不明",   followup: "具体的に何をどのタイミングで誰に報告していましたか？" },
+        { type: "partial", tag: "惜しい",     text: "計画作成はできているが運用フローが曖昧",      followup: "計画と実績にズレが出た場合、どう対応していましたか？" },
+        { type: "partial", tag: "片側のみ",   text: "進捗管理は語れるが計画設計の話がない",       followup: "WBSを作る際に意識した粒度・構造を教えてください。" },
+        { type: "strong",  tag: "良好",       text: "計画〜運用まで一貫したプロセスが語れている", followup: "その中で一番難しかった判断は何でしたか？" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "プロジェクト内で利害関係が対立するステークホルダーが出た場面を教えてください。どう調整しましたか？",
+      observe: ["対立の構造把握","合意形成プロセス","エスカレーション判断"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「うまくやった」レベルで具体策が出ない",      followup: "その時に、どのポイントが一番難しかったですか？" },
+        { type: "partial", tag: "片側のみ",   text: "調整はしたが自分の役割・判断軸が不明",        followup: "あなた自身はどの立場でどう動いたか教えてください。" },
+        { type: "partial", tag: "惜しい",     text: "個別対応はできているが構造的把握が弱い",      followup: "全体として誰と誰の利害が対立していたか整理して話せますか？" },
+        { type: "strong",  tag: "良好",       text: "対立構造を把握した上で合意形成を語れる",      followup: "その経験から今後のプロジェクトにどう活かしていますか？" },
+      ]
+    },
+    {
+      axis: "リスク管理・問題解決",
+      question: "プロジェクトで予期しないリスクが発生した経験を教えてください。どう検知して対処しましたか？",
+      observe: ["リスク検知のタイミング","対応手順の妥当性","再発防止の視点"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "事後対応のみで予防的視点がない",             followup: "なぜそのリスクを事前に察知できなかったと思いますか？" },
+        { type: "partial", tag: "対応のみ",   text: "対応は語れるが再発防止の話がない",           followup: "そのあと、仕組みとして何か変えましたか？" },
+        { type: "partial", tag: "惜しい",     text: "再発防止策はあるが定量・検証が弱い",          followup: "その対策の効果はどう確認しましたか？" },
+        { type: "strong",  tag: "良好",       text: "検知〜対応〜再発防止まで一貫して語れる",      followup: "リスク管理で普段から取り組んでいる習慣はありますか？" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "複数のプロジェクトが同時並行した際に、優先順位をどう決めましたか？その判断軸を教えてください。",
+      observe: ["優先順位の判断基準","トレードオフの認識","説明の構造化"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「なんとなく」「上から言われた」だけ",        followup: "自分なりの判断基準はありましたか？" },
+        { type: "partial", tag: "惜しい",     text: "基準はあるがトレードオフの説明が弱い",        followup: "その判断で何かを犠牲にしたことはありましたか？" },
+        { type: "partial", tag: "構造不足",   text: "判断はできているが論理的に説明できていない",  followup: "もう少し整理して話すとどういう構造になりますか？" },
+        { type: "strong",  tag: "良好",       text: "明確な判断軸とトレードオフを構造的に説明",    followup: "その基準をチームに共有する際に工夫したことはありますか？" },
+      ]
+    },
+    {
+      axis: "PMO実務スキル",
+      question: "プロジェクト計画に遅れが生じた際、どのようにリスケジュールを行いましたか？",
+      observe: ["原因分析の深さ","スコープ・リソース・スケジュールのトレードオフ","関係者合意の取り方"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「延期した」だけで根拠・プロセスが不明",     followup: "なぜその変更案を選びましたか？他の選択肢も検討しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "変更内容はわかるが合意形成が省かれている",   followup: "そのリスケは誰にどう説明して承認を得ましたか？" },
+        { type: "partial", tag: "分析不足",   text: "対処はしているが原因分析が浅い",             followup: "なぜ遅延が発生したと思いますか？根本原因を教えてください。" },
+        { type: "strong",  tag: "良好",       text: "原因〜選択肢検討〜合意形成まで語れる",       followup: "その経験から計画立案の方法は変わりましたか？" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "プロジェクトで「伝わらない」「動かない」と感じた場面と、そこでどうアプローチしたか教えてください。",
+      observe: ["相手の立場・利害の把握","伝え方・媒体の工夫","巻き込みのプロセス"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「説得した」「何度も話した」だけ",           followup: "具体的に何を変えたら相手が動きましたか？" },
+        { type: "partial", tag: "スキル不足", text: "伝え方は変えたが相手分析が弱い",             followup: "なぜその人が動かなかったと分析しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "状況は詳しいが自分のアクションが見えない",   followup: "あなた自身は何を変えましたか？" },
+        { type: "strong",  tag: "良好",       text: "相手の立場分析→アプローチ変更→効果確認",    followup: "そこで学んだことを今はどう活かしていますか？" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "PMOとして、プロジェクト状況を経営層や上位マネジメントに報告する際に気をつけていることを教えてください。",
+      observe: ["情報の取捨選択","上位層の視点・ニーズへの理解","構造化とメッセージの鋭さ"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「わかりやすく伝える」だけで具体策がない",   followup: "具体的にどんな情報をどう整理して伝えていますか？" },
+        { type: "partial", tag: "形式のみ",   text: "フォーマットは整えているが本質の取捨選択が弱い", followup: "経営層が知りたいことと現場の情報をどうフィルタしていますか？" },
+        { type: "partial", tag: "惜しい",     text: "構造化はできているがメッセージが弱い",       followup: "最終的に何を決めてほしいか、どう伝えましたか？" },
+        { type: "strong",  tag: "良好",       text: "上位層の視点で取捨選択しメッセージが明確",   followup: "一番うまくいった報告の事例を教えてください。" },
+      ]
+    },
+  ],
+  mid: [
+    {
+      axis: "PMO実務スキル",
+      question: "複数プロジェクトを横断してPMO機能を担った際、どのようにガバナンスを設計・運用しましたか？",
+      observe: ["ガバナンス設計の観点","横断的な標準化アプローチ","例外ケースのハンドリング"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "各プロジェクトの管理をしただけで横断設計がない",   followup: "プロジェクト間で共通化したルールや仕組みはありましたか？" },
+        { type: "partial", tag: "標準化不足", text: "個別対応はできているが標準化の視点が弱い",          followup: "他プロジェクトへの横展開をどう考えましたか？" },
+        { type: "partial", tag: "惜しい",     text: "標準化はしているが例外・抵抗への対処が不明",        followup: "標準化に反発した現場にどう対応しましたか？" },
+        { type: "strong",  tag: "良好",       text: "設計思想〜運用〜例外処理まで語れる",               followup: "そのガバナンス設計で一番難しかった判断は何でしたか？" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "経営層・プロジェクトスポンサーとの折衝で、難しい意思決定を迫られた場面を教えてください。",
+      observe: ["上位層との折衝スキル","データ・論理による説得","リスクの提示方法"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「経営層に報告した」レベルで折衝の詳細がない",     followup: "具体的に何を提案してどう合意を取りましたか？" },
+        { type: "partial", tag: "受身",       text: "指示を受けて動いた側で自ら折衝していない",          followup: "自分から経営層に働きかけた経験はありますか？" },
+        { type: "partial", tag: "惜しい",     text: "折衝はしているが論拠・代替案の提示が弱い",          followup: "その提案をどんな根拠で説明しましたか？" },
+        { type: "strong",  tag: "良好",       text: "データ根拠・代替案を持って折衝を主導した",          followup: "そこで初めて気づいた経営層の視点はありましたか？" },
+      ]
+    },
+    {
+      axis: "リスク管理・問題解決",
+      question: "プロジェクトが危機的状況に陥った際、PMOとして何をどう判断して立て直しましたか？",
+      observe: ["危機認識のタイミング","意思決定の迅速さと根拠","組織・リソース的な手打ち"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "状況説明が多く自分の判断・行動が見えない",          followup: "あなた自身はその時何を決断しましたか？" },
+        { type: "partial", tag: "対症療法",   text: "目先の対処はできているが根本解決の視点がない",      followup: "根本原因はどこにあると判断しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "判断はしているが組織面・リソース面の手打ちが弱い",  followup: "リソースや体制をどう変えましたか？" },
+        { type: "strong",  tag: "良好",       text: "危機認識〜根本原因〜体制再構築まで一貫",            followup: "その経験を今の仕事にどう反映していますか？" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "PMO機能の改善・高度化を自分から提案した経験を教えてください。どう課題を特定してどう動きましたか？",
+      observe: ["課題の構造化・優先度付け","提案の説得力","実行・推進への主体性"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「改善した」だけで課題特定プロセスが不明",          followup: "なぜそれが課題だと判断したのですか？" },
+        { type: "partial", tag: "課題分析不足",text: "提案はしているが課題の構造化が浅い",               followup: "複数の課題の中でなぜその課題を優先しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "課題〜提案は良いが推進・定着が語れない",            followup: "提案後どう実行し定着させましたか？" },
+        { type: "strong",  tag: "良好",       text: "課題特定〜優先度〜提案〜推進まで一貫",              followup: "その改善の効果をどう測定しましたか？" },
+      ]
+    },
+    {
+      axis: "PMO実務スキル",
+      question: "PMOとして関与したプロジェクトで、スコープ・コスト・スケジュールのトレードオフを迫られた経験を教えてください。",
+      observe: ["トレードオフの構造理解","意思決定の根拠","ステークホルダーへの説明"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「スケジュールを延ばした」だけで根拠がない",        followup: "なぜその選択をしたのですか？他の選択肢は何でしたか？" },
+        { type: "partial", tag: "惜しい",     text: "判断はできているが関係者への説明が弱い",             followup: "その決定をどのようにステークホルダーに伝えましたか？" },
+        { type: "partial", tag: "分析不足",   text: "対処はしているが定量的な根拠がない",               followup: "どんな数字・データを使って判断しましたか？" },
+        { type: "strong",  tag: "良好",       text: "定量根拠+代替案+合意形成まで語れる",               followup: "その判断を振り返って、今なら変えますか？" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "組織横断でPMO機能を浸透させるにあたって、抵抗勢力・非協力的な部門にどう対処しましたか？",
+      observe: ["抵抗の原因分析","巻き込みのアプローチ","組織変革の視点"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「説得した」「会議を開いた」だけ",                  followup: "なぜその人・部門が抵抗していると分析しましたか？" },
+        { type: "partial", tag: "個別対応止まり", text: "個々の説得はできているが仕組み化がない",        followup: "一度動いてもらった後、継続的に巻き込む仕組みはありましたか？" },
+        { type: "partial", tag: "惜しい",     text: "アプローチは多様だが組織レベルの変革視点が弱い",    followup: "最終的に文化・慣習を変えることまで考えましたか？" },
+        { type: "strong",  tag: "良好",       text: "原因分析→個別策→仕組み化→文化変革まで語れる",     followup: "PMO浸透において一番重要だと思うことは何ですか？" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "PMOとしてプロジェクト全体を俯瞰したとき、「このままでは失敗する」と判断した根拠と、その後の行動を教えてください。",
+      observe: ["早期警戒サインの読み取り","構造的な問題把握","意思決定のスピードと質"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "結果論で語っており予測・判断プロセスが不明",        followup: "どの時点でどんな兆候を見て判断しましたか？" },
+        { type: "partial", tag: "感覚的",     text: "「なんとなく感じた」で判断根拠が言語化できていない", followup: "その感覚を言語化すると、どんな指標・サインがありましたか？" },
+        { type: "partial", tag: "惜しい",     text: "判断根拠は語れるが行動が遅れた・弱かった",          followup: "なぜ早期に手が打てなかったと思いますか？" },
+        { type: "strong",  tag: "良好",       text: "定量・定性の兆候→構造的判断→早期介入まで語れる",  followup: "プロジェクト健全性の判断に使っている指標を教えてください。" },
+      ]
+    },
+  ],
+  senior: [
+    {
+      axis: "PMO実務スキル",
+      question: "PMO組織を立ち上げた、または大幅に変革した経験を教えてください。何を、どのように設計しましたか？",
+      observe: ["組織設計の思想","ガバナンスモデルの選択","立ち上げ〜定着のマネジメント"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "PMO機能を担っただけで組織設計の話がない",           followup: "組織の形・権限・機能をどう設計・定義しましたか？" },
+        { type: "partial", tag: "実行のみ",   text: "立ち上げはしているが設計思想の説明が浅い",           followup: "なぜそのPMOモデルを選んだのですか？他のモデルと比較しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "設計は良いが定着・変革プロセスの話が弱い",           followup: "既存組織の抵抗をどう乗り越えましたか？" },
+        { type: "strong",  tag: "良好",       text: "設計思想〜モデル選択〜変革推進まで語れる",           followup: "そのPMO組織の成果指標は何を置きましたか？" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "C-level・役員層と戦略的に連携してPMO機能を経営アジェンダに位置づけた経験を教えてください。",
+      observe: ["経営視点でのPMO価値訴求","役員アジェンダへの接続","信頼関係の構築プロセス"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "経営層への報告はあるが戦略的連携の話がない",        followup: "PMOが経営にどんな価値を提供したか、どう伝えましたか？" },
+        { type: "partial", tag: "報告止まり", text: "報告・説明はできているが経営アジェンダ化がない",     followup: "PMOを経営課題として位置づけるために何を動かしましたか？" },
+        { type: "partial", tag: "惜しい",     text: "アジェンダ化はしているがC-levelとの関係深化が弱い", followup: "役員との信頼関係をどう構築しましたか？" },
+        { type: "strong",  tag: "良好",       text: "PMO価値の経営訴求〜信頼構築〜戦略連携まで語れる",  followup: "その過程で経営層から学んだ視点を教えてください。" },
+      ]
+    },
+    {
+      axis: "リスク管理・問題解決",
+      question: "企業全体・事業全体に影響するレベルのリスクをPMOとしてどう管理・対処しましたか？",
+      observe: ["リスクの構造的把握","エンタープライズリスク管理の視点","経営層への報告・意思決定支援"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "プロジェクトレベルのリスクに留まっている",           followup: "事業・会社全体へのインパクトをどう評価しましたか？" },
+        { type: "partial", tag: "スコープ不足",text: "広いリスクを扱っているが管理フレームが弱い",        followup: "複数のリスクを横断的に優先順位付けする方法を教えてください。" },
+        { type: "partial", tag: "惜しい",     text: "フレームはあるが経営意思決定支援の話が弱い",         followup: "経営層にどんな意思決定を促しましたか？" },
+        { type: "strong",  tag: "良好",       text: "ERM視点＋フレーム＋経営意思決定支援まで語れる",     followup: "リスク管理文化を組織に根付かせるために何をしましたか？" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "経営戦略とプロジェクトポートフォリオをどう紐づけましたか？取捨選択・資源配分の判断軸を教えてください。",
+      observe: ["ポートフォリオマネジメントの思想","戦略優先度との連動","資源配分の意思決定プロセス"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「上から言われた優先度通り」でポートフォリオ思考がない", followup: "自分でポートフォリオを評価・提案した経験はありますか？" },
+        { type: "partial", tag: "実行のみ",   text: "管理はしているが戦略との紐付けが弱い",               followup: "どのプロジェクトを削減・停止した経験はありますか？その根拠は？" },
+        { type: "partial", tag: "惜しい",     text: "戦略連動はしているが資源配分の判断軸が曖昧",         followup: "資源が足りない中でどのプロジェクトを優先するか、どう決めましたか？" },
+        { type: "strong",  tag: "良好",       text: "戦略〜ポートフォリオ〜資源配分まで一貫した判断軸を持つ", followup: "ポートフォリオ評価の指標として何を使いましたか？" },
+      ]
+    },
+    {
+      axis: "PMO実務スキル",
+      question: "プロジェクト管理の標準・方法論を組織に導入・定着させた経験を教えてください。",
+      observe: ["方法論選択の根拠","変革管理のアプローチ","定着・継続改善の仕組み"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「PMBOKを導入した」程度で詳細がない",               followup: "なぜその方法論を選択しましたか？組織に合わせてカスタマイズしましたか？" },
+        { type: "partial", tag: "導入止まり", text: "導入はしているが定着・継続改善の話がない",           followup: "導入後の定着率や改善サイクルはどう運用しましたか？" },
+        { type: "partial", tag: "惜しい",     text: "方法論は良いが変革管理・抵抗克服が弱い",             followup: "現場から「面倒くさい」という抵抗にどう対処しましたか？" },
+        { type: "strong",  tag: "良好",       text: "選択根拠〜変革管理〜定着〜継続改善まで語れる",       followup: "その標準化がもたらした定量的な成果を教えてください。" },
+      ]
+    },
+    {
+      axis: "ステークホルダー管理",
+      question: "PMO機能に反対・懐疑的な経営幹部や事業部長を、どのように味方につけましたか？",
+      observe: ["反対の根本原因の把握","戦略的なアプローチ","実績・価値証明のプロセス"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "「説明した」「会議した」だけで戦略的接近がない",     followup: "その人が反対する本質的な理由は何だと分析しましたか？" },
+        { type: "partial", tag: "個別対応",   text: "個別説得はできているが戦略的アプローチがない",       followup: "その人の価値観・KPIに合わせて何を見せましたか？" },
+        { type: "partial", tag: "惜しい",     text: "アプローチは多様だが価値証明のサイクルが弱い",       followup: "PMOの価値をどんな成果で証明しましたか？" },
+        { type: "strong",  tag: "良好",       text: "根本分析〜価値整合〜成果証明のサイクルを持つ",      followup: "その経験から組織変革で最も重要だと思うことを教えてください。" },
+      ]
+    },
+    {
+      axis: "論理的思考・構造化力",
+      question: "PMOリーダーとして、5〜10年後の組織・社会の変化を見据えてPMO機能をどう進化させようとしていますか？",
+      observe: ["外部環境変化の把握","将来像の解像度","変革推進の具体性"],
+      responses: [
+        { type: "weak",    tag: "要深掘り",   text: "抽象論・トレンドワードだけで自社への落とし込みがない", followup: "あなたの会社・組織において具体的に何を変えようとしていますか？" },
+        { type: "partial", tag: "惜しい",     text: "将来像はあるが実現ステップが曖昧",                  followup: "最初の1〜2年で何を変えますか？" },
+        { type: "partial", tag: "外部目線不足",text: "内部改善視点はあるが外部変化への感度が弱い",       followup: "AIや組織変化がPMOにどう影響すると見ていますか？" },
+        { type: "strong",  tag: "良好",       text: "外部変化把握〜自社への落とし込み〜実行ステップ",    followup: "その変革を阻む最大の障害は何だと思いますか？" },
+      ]
+    },
+  ]
+};
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentRank = 'mid';
+let currentQIdx = 0;
+let memos = [];           // array of {qIdx, text}
+let followupMap = {};     // {qIdx: responseIdx} 質問ごとに選択状態を保持
+let phase = 1;
+
+function getActiveFollowup() { return followupMap[currentQIdx] ?? null; }
+function setActiveFollowup(idx) { followupMap[currentQIdx] = idx; }
+
+function getQuestions() { return QUESTIONS[currentRank]; }
+function currentQ() { return getQuestions()[currentQIdx]; }
+
+// ════════════════════════════════════════════
+// RANK
+// ════════════════════════════════════════════
+function setRank(rank, btn) {
+  currentRank = rank;
+  document.querySelectorAll('.rank-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentQIdx = 0; memos = []; followupMap = {};
+  renderNav();
+}
+
+// ════════════════════════════════════════════
+// PHASE SWITCH
+// ════════════════════════════════════════════
+function switchPhase(p) {
+  phase = p;
+  document.getElementById('phase1').style.display = p === 1 ? '' : 'none';
+  document.getElementById('phase2').style.display = p === 2 ? '' : 'none';
+  document.getElementById('tab1').classList.toggle('active', p === 1);
+  document.getElementById('tab2').classList.toggle('active', p === 2);
+  document.getElementById('tpPhase1').classList.toggle('active', p === 1);
+  document.getElementById('tpPhase2').classList.toggle('active', p === 2);
+  if (p === 2) renderEval();
+}
+
+// ════════════════════════════════════════════
+// RENDER NAV
+// ════════════════════════════════════════════
+function renderNav() {
+  const el = document.getElementById('navContent');
+  const qs = getQuestions();
+
+  if (currentQIdx >= qs.length) {
+    el.innerHTML = `
+      <div class="done-card">
+        <h2>面接完了</h2>
+        <p>お疲れ様でした。全 ${qs.length} 問が終了しました。<br>
+        「事後評価」タブから文字起こしを貼り付けてAI評価を実行してください。</p>
+        <button class="done-btn" onclick="switchPhase(2)">事後評価へ →</button>
+      </div>`;
+    return;
+  }
+
+  const q = qs[currentQIdx];
+
+  // progress dots
+  const dots = qs.map((_, i) => {
+    let cls = i < currentQIdx ? 'done' : (i === currentQIdx ? 'active' : '');
+    return `<div class="q-progress-dot ${cls}"></div>`;
+  }).join('');
+
+  // observe points
+  const observeHTML = q.observe.map(o => `<span class="observe-point">${o}</span>`).join('');
+
+  const followup = getActiveFollowup();
+
+  // response buttons — 選択済みは強調表示、常に表示
+  const respHTML = q.responses.map((r, i) => {
+    const sel = followup === i ? `style="border-color:var(--accent-border);background:var(--accent-bg)"` : '';
+    return `<button class="resp-btn ${r.type}" onclick="onResponse(${i})" ${sel}>
+      <span class="rb-tag">${r.tag}</span>
+      <span class="rb-text">${r.text}</span>
+    </button>`;
+  }).join('');
+
+  // followup panel
+  const fpHTML = followup !== null ? `
+    <div class="followup-panel">
+      <div class="fp-label">▶ 深掘り質問</div>
+      <div class="fp-question">${q.responses[followup].followup}</div>
+      <div class="fp-actions">
+        <button class="fp-btn primary" onclick="nextQuestion()">次の質問へ →</button>
+        <button class="fp-btn" onclick="clearFollowup()">選択を解除</button>
+      </div>
+    </div>` : '';
+
+  // memo chips
+  const qMemos = memos.filter(m => m.qIdx === currentQIdx);
+  const chipsHTML = qMemos.map((m, i) => `
+    <div class="memo-chip">
+      ${m.text}
+      <span class="memo-chip-del" onclick="deleteMemo(${currentQIdx},${i})">×</span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="q-header">
+      <span class="q-num">Q${currentQIdx + 1} / ${qs.length}</span>
+      <span class="q-axis">${q.axis}</span>
+      <div class="q-progress">
+        <div class="q-progress-dots">${dots}</div>
+      </div>
+    </div>
+
+    <div class="main-question">
+      <div class="q-label">// QUESTION</div>
+      <div class="q-text">${q.question}</div>
+    </div>
+
+    <div class="observe-card">
+      <div class="oc-label">// 見るべき観点</div>
+      <div class="observe-points">${observeHTML}</div>
+    </div>
+
+    ${fpHTML}
+
+    <div class="resp-section-label">// 候補者の回答タイプを選択</div>
+    <div class="resp-grid">${respHTML}</div>
+
+    <div class="resp-section-label">// メモ（任意）</div>
+    <div class="memo-row">
+      <input class="memo-input" id="memoInput" type="text" placeholder="例: 原因分解弱い　/ PMOというよりPM" maxlength="80"
+        onkeydown="if(event.key==='Enter')addMemo()">
+      <button class="memo-add-btn" onclick="addMemo()">追加</button>
+    </div>
+    ${chipsHTML ? `<div class="memo-chips">${chipsHTML}</div>` : ''}
+
+    <div class="nav-footer">
+      <button class="nav-back-btn" onclick="prevQuestion()" ${currentQIdx === 0 ? 'disabled' : ''}>
+        ← 前の質問
+      </button>
+      <span class="nav-info">${currentQIdx + 1} / ${qs.length} 問</span>
+      <button class="nav-next-btn" onclick="nextQuestion()">
+        ${currentQIdx + 1 < qs.length ? '次の質問 →' : '面接終了'}
+      </button>
+    </div>
+  `;
+}
+
+function prevQuestion() {
+  if (currentQIdx === 0) return;
+  currentQIdx--;
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function onResponse(idx) {
+  setActiveFollowup(idx);
+  renderNav();
+  setTimeout(() => {
+    document.querySelector('.followup-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 50);
+}
+
+function clearFollowup() {
+  delete followupMap[currentQIdx];
+  renderNav();
+}
+
+function nextQuestion() {
+  currentQIdx++;
+  renderNav();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function addMemo() {
+  const inp = document.getElementById('memoInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  memos.push({ qIdx: currentQIdx, text: val });
+  inp.value = '';
+  renderNav();
+}
+
+function deleteMemo(qIdx, pos) {
+  const qMemos = memos.filter(m => m.qIdx === qIdx);
+  const target = qMemos[pos];
+  const globalIdx = memos.indexOf(target);
+  if (globalIdx > -1) memos.splice(globalIdx, 1);
+  renderNav();
+}
+
+// ════════════════════════════════════════════
+// EVAL PHASE
+// ════════════════════════════════════════════
+function renderEval() {
+  const el = document.getElementById('evalContent');
+  const memosText = memos.length > 0
+    ? memos.map(m => `Q${m.qIdx+1}: ${m.text}`).join('　／　')
+    : '（なし）';
+
+  el.innerHTML = `
+    <div class="eval-section">
+      <div class="section-card">
+        <h3>面接中のメモ（自動引継ぎ）</h3>
+        <div class="memo-summary">${memosText}</div>
+      </div>
+      <div class="section-card">
+        <h3>面接官の分岐ログ（自動引継ぎ）</h3>
+        <div class="memo-summary" style="font-size:12px;line-height:1.9;white-space:pre-wrap">${buildBranchLog()}</div>
+      </div>
+      <div class="section-card">
+        <h3>文字起こしを貼り付けてください（Google Meet / Zoom 等）</h3>
+        <textarea class="transcript-area" id="transcriptInput" placeholder="ここに文字起こしテキストを貼り付けてください…"></textarea>
+      </div>
+      <button class="eval-btn" id="evalRunBtn" onclick="runEval()">AIで評価レポートを生成</button>
+    </div>
+    <div id="reportArea"></div>
+  `;
+}
+
+function buildBranchLog() {
+  const qs = getQuestions();
+  const lines = qs.map((q, i) => {
+    const sel = followupMap[i];
+    if (sel == null) return `Q${i+1}[${q.axis}]: 未選択`;
+    const r = q.responses[sel];
+    return `Q${i+1}[${q.axis}]: 「${r.tag} — ${r.text}」を選択 → 深掘り:「${r.followup}」`;
+  });
+  return lines.join('\n');
+}
+
+async function runEval() {
+  const transcript = document.getElementById('transcriptInput').value.trim();
+  if (!transcript) { alert('文字起こしを入力してください。'); return; }
+
+  const btn = document.getElementById('evalRunBtn');
+  btn.disabled = true; btn.textContent = '評価中...';
+
+  const rankLabels = { junior: '中堅（3〜5年）', mid: 'シニア（5〜10年）', senior: 'エキスパート（10年以上）' };
+  const qs = getQuestions();
+  const questionsText = qs.map((q, i) => `Q${i+1}[${q.axis}]: ${q.question}`).join('\n');
+  const memosText = memos.length > 0 ? memos.map(m => `Q${m.qIdx+1}: ${m.text}`).join('\n') : 'なし';
+  const branchLog = buildBranchLog();
+
+  const prompt = `あなたはPMO採用の評価専門家です。以下の情報をもとに採用判断レポートをJSONで作成してください。
+
+【候補者ランク】${rankLabels[currentRank]}
+【使用した質問】
+${questionsText}
+【面接官の分岐ログ（各質問で面接官が判断した回答タイプと実際に使った深掘り質問）】
+${branchLog}
+【面接官メモ】
+${memosText}
+【文字起こし】
+${transcript.slice(0, 6000)}
+
+分岐ログは面接官がリアルタイムで感じた手応えを示しています。文字起こしと合わせて総合的に評価してください。
+以下のJSON形式のみで返答してください（他の文字・記号は一切不要）:
+{
+  "scores": {
+    "logic": 数値(0-25),
+    "pmo": 数値(0-25),
+    "stakeholder": 数値(0-25),
+    "risk": 数値(0-25)
+  },
+  "total": 数値(0-100),
+  "verdict": "pass" または "hold" または "fail",
+  "summary": "採用担当向け総合所見（3〜4文）",
+  "strengths": "強みの説明（2文）",
+  "concerns": "懸念点と確認すべき点（2文）",
+  "nextQuestion": "2次面接でハイレイヤーが確認すべき最重要の深掘り論点（1〜2文）",
+  "hiringAdvice": "ハイレイヤー向け面接準備ポイント（2〜3点を箇条書き）"
+}`;
+
+  document.getElementById('reportArea').innerHTML = `
+    <div class="spinner-wrap"><div class="sp"></div><p>AIが評価レポートを生成しています...</p></div>`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'あなたはPMO採用評価の専門家です。指定されたJSONフォーマットのみで返答します。',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b => b.text || '').join('');
+    const report = JSON.parse(raw.replace(/```json|```/g,'').trim());
+    showReport(report);
+  } catch(e) {
+    document.getElementById('reportArea').innerHTML = `
+      <div class="section-card" style="color:var(--red)">
+        エラーが発生しました。文字起こしが長すぎる場合は短くして再試行してください。<br>${e.message}
+      </div>`;
+  }
+  btn.disabled = false; btn.textContent = 'AIで評価レポートを生成';
+}
+
+function showReport(r) {
+  const verdictMap = {
+    pass: { text: '2次面接を推奨', emoji: '✓' },
+    hold: { text: '要検討・追加確認', emoji: '△' },
+    fail: { text: '見送りを推奨', emoji: '✕' }
+  };
+  const v = verdictMap[r.verdict] || verdictMap.hold;
+  const axes = [
+    ['logic', '論理的思考・構造化力'],
+    ['pmo', 'PMO実務スキル'],
+    ['stakeholder', 'ステークホルダー管理'],
+    ['risk', 'リスク管理・問題解決']
+  ];
+  const scoresHTML = axes.map(([key, label]) => {
+    const val = r.scores[key] || 0;
+    return `<div class="score-item">
+      <div class="si-label">${label}</div>
+      <div><span class="si-val">${val}</span><span class="si-max"> / 25</span></div>
+      <div class="score-bar"><div class="score-bar-fill" style="width:${(val/25)*100}%"></div></div>
+    </div>`;
+  }).join('');
+
+  const adviceHTML = (r.hiringAdvice || '')
+    .split(/\n|・|•/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => `<li style="font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:4px">${s}</li>`)
+    .join('');
+
+  document.getElementById('reportArea').innerHTML = `
+    <div class="report-section" style="margin-top:20px">
+      <div class="verdict-banner ${r.verdict}">
+        <div class="verdict-label">// 採用判定</div>
+        <div class="verdict-text">${v.emoji} ${v.text}</div>
+        <div class="verdict-score">総合スコア ${r.total} / 100</div>
+      </div>
+
+      <div class="section-card">
+        <h3>評価軸別スコア</h3>
+        <div class="scores-grid">${scoresHTML}</div>
+      </div>
+
+      <div class="report-block">
+        <div class="rb-item">
+          <div class="rbi-label">// 総合所見</div>
+          <div class="rbi-text">${r.summary || '-'}</div>
+        </div>
+        <div class="rb-item">
+          <div class="rbi-label">// 強み</div>
+          <div class="rbi-text">${r.strengths || '-'}</div>
+        </div>
+        <div class="rb-item">
+          <div class="rbi-label">// 懸念点・確認事項</div>
+          <div class="rbi-text">${r.concerns || '-'}</div>
+        </div>
+        <div class="highlight-box">
+          <div class="rbi-label">// 2次面接でハイレイヤーが確認すべき深掘り論点</div>
+          <div class="rbi-text">${r.nextQuestion || '-'}</div>
+        </div>
+        ${adviceHTML ? `
+        <div class="section-card">
+          <h3>ハイレイヤー向け面接準備ポイント</h3>
+          <ul style="padding-left:16px;list-style:none">${adviceHTML}</ul>
+        </div>` : ''}
+      </div>
+
+      <button class="print-btn" onclick="window.print()">レポートを印刷 / PDF保存</button>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  if (QUESTIONS[p.get('rank')]) {
+    currentRank = p.get('rank');
+    document.querySelectorAll('.rank-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.rank === currentRank);
+    });
+  }
+  renderNav();
+  setTimeout(() => {
+    document.getElementById('splash').style.opacity = '0';
+    setTimeout(() => document.getElementById('splash').style.display = 'none', 400);
+  }, 600);
+});
+</script>
+</body>
+</html>
